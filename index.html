@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>マイポータル</title>
+<meta name="description" content="Google Drive全体の資料を1か所で見て、AIにそのまま頼めるポータルのデモです。内容はすべて架空です。">
+<meta property="og:title" content="マイポータル">
+<meta property="og:description" content="DriveとAIがつながると、資料の受け渡しがなくなります。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#1f2933;--sub:#566370;--line:#d5dce3;--bg:#f5f7f9;--soft:#f3f6f9;--blue:#1560bd;--deep:#0f4c97;--tint:#e8f1fc;--red:#b3261e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans JP","Hiragino Sans","Yu Gothic",Meiryo,sans-serif}
+h1{font-size:24px;line-height:1.4;margin:0}h2{font-size:18px;line-height:1.45;margin:0}h3{font-size:16px;line-height:1.5;margin:0}p{margin:0}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+input,select{border:1px solid #98a5b2;border-radius:8px;background:#fff;padding:8px 12px;min-height:44px;width:100%}
+.btn{border:1px solid #b9c4cf;border-radius:8px;background:#fff;color:var(--blue);font-weight:700;font-size:15px;padding:8px 16px;min-height:42px;white-space:nowrap;text-decoration:none;display:inline-block;text-align:center}.btn:hover{background:var(--soft)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}.btn.pri:hover{background:var(--deep)}.btn:disabled{opacity:.6;cursor:default}
+.lnk{border:0;background:none;padding:2px 0;color:var(--blue);text-align:left;text-decoration:underline;text-underline-offset:3px}
+.sub{color:var(--sub);font-size:14px}:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}.box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.row.sp{justify-content:space-between}
+.st{font-size:13px;font-weight:700;border-radius:4px;padding:2px 9px;background:#eef1f4;color:var(--sub);white-space:nowrap}.st.on{background:var(--tint);color:var(--blue)}.st.ok{background:#e6f4ec;color:#17694a}.st.ng{background:#fdecea;color:var(--red)}
+.bar{height:8px;border-radius:9px;background:#e3e8ed;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{background:#fff;border-bottom:1px solid var(--line)}header .row{padding-top:14px}.brand{font-size:21px;font-weight:700}.demo{background:#fff4d6;color:#6b4a00;font-size:13px;font-weight:500;border-radius:4px;padding:2px 10px}.sync{margin-left:auto;display:flex;gap:12px;align-items:center}
+nav{display:flex;gap:4px;margin-top:6px}nav button{border:0;border-bottom:3px solid transparent;background:none;padding:11px 18px;font-weight:700;color:var(--sub);white-space:nowrap}nav button:hover{background:var(--soft)}nav [aria-current=page]{color:var(--blue);border-color:var(--blue)}
+main{padding-top:24px!important;padding-bottom:40px!important}
+
+.ask form{display:flex;gap:10px;margin-top:12px}.ask input{min-height:50px}.ask .btn.pri{padding:8px 24px}.eg{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.eg button{border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--blue);font-size:14px;font-weight:500;padding:7px 12px;text-align:left}.eg button:hover{background:var(--tint)}
+.ans{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}.ans .tx,.re .tx{white-space:pre-line}.read{font-size:14px;color:var(--sub);margin-bottom:8px}.src{display:flex;gap:4px 18px;flex-wrap:wrap;margin-top:8px}
+
+.cols{display:grid;grid-template-columns:270px minmax(0,1fr);gap:24px;margin-top:24px;align-items:start}.side{padding:16px}.side+.side{margin-top:16px}.side summary{font-weight:700;cursor:pointer;padding:2px 4px}
+.tree{list-style:none;margin:8px 0 0;padding:0}.tree button{display:flex;width:100%;gap:8px;align-items:center;border:0;background:none;border-radius:6px;padding:7px 8px;text-align:left;min-height:40px;line-height:1.4}.tree button:hover{background:var(--soft)}.tree [aria-current=true]{background:var(--tint);color:var(--blue);font-weight:700}.tree span{flex:1;overflow-wrap:anywhere}.tree small{color:var(--sub);font-size:13px}
+.fi{width:20px;height:20px;flex:none;fill:#c6daf3;stroke:var(--blue);stroke-width:1.5;stroke-linejoin:round}
+.apps a{display:block;padding:8px 4px;border-top:1px solid var(--line);color:var(--blue);font-weight:500;text-decoration:none}.apps a:hover{text-decoration:underline}
+.crumb{font-size:14px;color:var(--sub);margin-bottom:4px}.subs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:16px}.subs button{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;background:#fff;padding:11px 14px;text-align:left;font-weight:500}.subs button:hover{border-color:var(--blue)}
+.filt{display:flex;gap:10px;margin:16px 0}.filt select{width:190px}.filt input{flex:1}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:16px}.card{display:flex;flex-direction:column;gap:9px;padding:18px}.card:hover{border-color:#9fb4ca;box-shadow:0 2px 10px #1f293316}.card.new{outline:2px solid var(--blue)}.card .m{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--sub)}.card .m b{color:var(--blue);background:var(--tint);border-radius:4px;padding:1px 8px}.card>p{font-size:15px;flex:1}.card .p{font-size:13px;flex:none}.card .a{display:flex;gap:8px}.card .a .btn:first-child{flex:1}
+.empty{padding:34px;text-align:center;color:var(--sub)}
+
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px;margin-top:20px}.pc{text-align:left;display:grid;gap:9px;align-content:start;padding:20px}.pc:hover{border-color:var(--blue)}.pc .n{font-size:14px;color:var(--sub);display:flex;justify-content:space-between}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}.seg button{border:0;background:none;padding:9px 16px;font-size:15px;font-weight:700;color:var(--sub);white-space:nowrap}.seg [aria-pressed=true]{background:var(--tint);color:var(--blue)}
+.pj{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;margin-top:20px;align-items:start}.tk{list-style:none;margin:10px 0 0;padding:0}.tk li{display:grid;grid-template-columns:28px minmax(0,1fr) 158px 40px;gap:10px;align-items:center;border-top:1px solid var(--line);padding:10px 0}.tk input[type=checkbox]{width:22px;min-height:22px;height:22px;padding:0;accent-color:var(--blue)}.tk .done{color:var(--sub);text-decoration:line-through}.x{border:0;background:none;color:var(--sub);font-size:20px;min-height:40px}.x:hover{color:var(--red)}.add{display:grid;grid-template-columns:minmax(0,1fr) 158px auto;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.dl{list-style:none;margin:10px 0 0;padding:0}.dl li{border-top:1px solid var(--line);padding:9px 0}
+
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}.vs ol{list-style:none;margin:14px 0 0;padding:0}.vs li{position:relative;border:1px solid var(--line);border-radius:8px;padding:9px 14px;margin-bottom:20px;background:#fff}.vs li:not(:last-child)::after{content:"↓";position:absolute;left:16px;bottom:-23px;color:var(--sub);font-size:15px;line-height:1.5}.vs li:last-child{margin:0}.vs .no{color:var(--sub);background:var(--soft)}.vs .now{border:2px solid var(--blue)}.vs .now li{background:var(--tint);border-color:#b9d2f1;font-weight:500;padding:18px 16px}
+.chat{display:grid;grid-template-columns:330px minmax(0,1fr);gap:26px;margin-top:20px}.reqs{display:grid;gap:9px;margin-top:14px}.reqs button{border:1px solid var(--line);border-radius:8px;background:#fff;text-align:left;padding:12px 14px;font-weight:500;font-size:15px;line-height:1.55}.reqs button:hover{border-color:var(--blue);background:var(--tint)}.log{border-left:1px solid var(--line);padding-left:26px;min-height:300px;display:flex;flex-direction:column;gap:14px}.me{align-self:flex-end;background:var(--tint);border-radius:8px;padding:10px 16px;max-width:85%}.re{background:var(--soft);border-radius:8px;padding:14px 18px}.steps{list-style:none;margin:0 0 10px;padding:0 0 10px;border-bottom:1px solid var(--line);font-size:14px;color:var(--sub)}.steps li::before{content:"✓ ";color:var(--blue);font-weight:700}
+
+dialog{border:0;border-radius:12px;padding:26px;width:min(480px,calc(100vw - 32px));color:var(--ink);box-shadow:0 10px 40px #1f293340}dialog::backdrop{background:#1f293373}dialog form{display:grid;gap:15px;margin-top:16px}label{font-size:14px;font-weight:700}label input,label select{font-weight:400;font-size:16px;margin-top:4px}.err{color:var(--red);font-size:14px;font-weight:700}.err:empty{display:none}dialog .row{justify-content:flex-end}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:#fff;border-radius:8px;padding:11px 20px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}#toast.on{opacity:1}
+footer{color:var(--sub);font-size:14px;padding-bottom:36px}
+@media (max-width:900px){.cols>aside{display:contents}.cols>.apps,.cols>aside>.apps{order:3;margin-top:0}.cols,.pj,.chat{grid-template-columns:minmax(0,1fr)}.cols{gap:18px}.log{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:18px;min-height:0}}
+@media (max-width:600px){.wrap{padding:0 14px}.box{padding:16px}h1{font-size:21px}.sync{margin-left:0;width:100%;justify-content:space-between}nav button{flex:1;padding:11px 4px}.ask form,.filt{flex-direction:column}.filt select{width:100%}.vs{grid-template-columns:minmax(0,1fr)}.tk li{grid-template-columns:28px minmax(0,1fr) 36px}.tk li input[type=date]{grid-column:2;grid-row:2}.tk .x{grid-column:3;grid-row:1}.add{grid-template-columns:1fr auto}.add input:first-child{grid-column:1/-1}.seg button{padding:9px 11px;font-size:14px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="row"><span class="brand">マイポータル</span><span class="demo">デモ：内容は架空・保存されません</span><div class="sync"><span class="sub" id="syncT"></span><button class="btn" data-do="sync">Driveを更新</button></div></div>
+  <nav id="nav" aria-label="メニュー"></nav>
+</div></header>
+<main class="wrap" id="main"></main>
+<footer class="wrap">内容はすべて架空で、日付は2026年11月18日に固定しています。操作した内容は、再読み込みすると元に戻ります。Google DriveやAIには接続しておらず、AIの返事は用意した例です。</footer>
+<dialog id="dlg"></dialog><div id="toast" role="status"></div>
+<script>
+{
+/* ===== 架空データ ===== */
+const TODAY='2026-11-18';
+let folders=[['f1','暮らし',''],['f11','引っ越し','f1'],['f12','家電と保証書','f1'],['f2','お金',''],['f21','確定申告','f2'],['f3','学び',''],['f31','簿記2級','f3'],['f4','仕事',''],['f41','会議','f4'],['f5','旅行','']].map(r=>({id:r[0],name:r[1],up:r[2]}));
+const doc=r=>({id:r[0],t:r[1],type:r[2],f:r[3],date:r[4],tags:r[5].split(','),sum:r[6]});
+let docs=[
+['d1','賃貸契約書','PDF','f11','2026-10-30','契約,住まい','今の部屋の契約書。退去の連絡は、退去日の1か月前までに書面で行う。更新料は家賃の1か月分。'],
+['d2','引っ越しの見積もり比較','スプレッドシート','f11','2026-11-16','見積もり','3社の料金、運ぶ量、日時の条件を比べた表。荷造りの資材が無料かどうかも書いてある。'],
+['d3','11月の企画会議 議事録','ドキュメント','f41','2026-11-17','議事録,新商品','新商品の案を2つに絞り、試作品を12月10日までに用意すると決めた。価格は次回に決める。'],
+['d4','10月の企画会議 議事録','ドキュメント','f41','2026-10-20','議事録,新商品','お客様の声をもとに案を5つ出した。アンケートを追加で行い、11月に絞り込むと決めた。'],
+['d5','お客様アンケートの集計','Excel','f4','2026-11-10','調査,新商品','120人の回答の集計。選ぶ理由は「手入れが簡単」が最も多く、次が「持ち運びやすい」。'],
+['d6','簿記 模擬試験の結果','画像','f31','2026-11-15','資格,模試','1回目の採点結果。100点中62点で、連結会計の失点がいちばん多い。'],
+['d7','簿記 まちがいノート','ドキュメント','f31','2026-11-17','資格,復習','解けなかった問題と原因の記録。連結会計と税効果の間違いが多い。'],
+['d8','家計簿 2026年','スプレッドシート','f2','2026-11-14','家計','月ごとの収入と支出の記録。固定費は家賃、通信費、保険に分けてある。'],
+['d9','ふるさと納税の受領書','PDF','f21','2026-11-05','寄附,書類','今年の寄附の受領書4件分。自治体名、金額、受け取った日がわかる。'],
+['d10','医療費の領収書','画像','f21','2026-11-09','領収書,書類','1月から10月までの領収書の写真。病院と薬局で分けてあり、11月以降の分は未整理。'],
+['d11','冷蔵庫の保証書','画像','f12','2026-04-12','家電,保証','2023年5月に買った冷蔵庫の保証書。延長保証は5年で、2028年5月まで有効。'],
+['d12','金沢旅行のしおり','スライド','f5','2026-09-18','旅行,予定','2泊3日の行程、宿、予約番号をまとめたしおり。行きたい店の一覧も入っている。'],
+['d13','あとで整理するメモ','ドキュメント','','2026-11-12','メモ','粗大ごみの受付番号、読みたい本、プレゼントの候補が混ざったメモ。'],
+].map(doc);
+let incoming=[['d14','引っ越し業者の確定見積もり','PDF','f11','2026-11-18','見積もり','12月19日の午前便で確定した見積もり。料金は98,000円、段ボール50枚が付く。']].map(doc);
+const task=r=>({id:'t'+(task.n=(task.n||0)+1),t:r[0],due:r[1],done:!!r[2]});
+let projs=[
+['p1','引っ越し','通勤が30分以内の部屋に、年内に移る','2026-12-25','f11',[['新しい部屋を契約する','2026-11-10',1],['引っ越し業者を決める','2026-11-18'],['今の部屋の退去を連絡する','2026-11-19'],['電気・ガス・水道の手続きをする','2026-12-10'],['荷物を運ぶ','2026-12-19']]],
+['p2','新商品の企画','お客様の声をもとに、春に出す商品を1つ決める','2027-01-29','f4',[['アンケートを集計する','2026-11-10',1],['案を2つに絞る','2026-11-17',1],['試作品を用意する','2026-12-10'],['価格を決める','2026-12-18']]],
+['p3','簿記2級の合格','2月の試験で、70点以上を取る','2027-02-21','f31',[['商業簿記のテキストを終える','2026-11-08',1],['模擬試験の1回目を解く','2026-11-15',1],['連結会計を復習する','2026-11-29'],['工業簿記のテキストを終える','2027-01-10'],['過去問題を5回分解く','2027-02-07']]],
+['p4','確定申告の準備','書類を年内にそろえ、2月中に提出する','2027-02-26','f21',[['必要な書類を書き出す','2026-11-08',1],['医療費の領収書をまとめる','2026-11-13'],['申告書を作って提出する','2027-02-26']]],
+['p5','金沢旅行','2泊3日で、器と海の幸を楽しむ','2026-09-27','f5',[['宿と新幹線を予約する','2026-08-10',1],['旅行に行く','2026-09-23',1]]],
+].map(r=>({id:r[0],name:r[1],goal:r[2],end:r[3],f:r[4],tasks:r[5].map(task)}));
+let apps=[['Gmail','https://mail.google.com/'],['Googleカレンダー','https://calendar.google.com/'],['Gemini','https://gemini.google.com/'],['Claude','https://claude.ai/'],['Canva','https://www.canva.com/']];
+
+/* ===== 小道具 ===== */
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const S={v:'docs',f:'*',type:'',q:'',tree:innerWidth>900,ans:null,pf:'',pid:null,ai:'Claude',log:[],fresh:[]};
+let uid=0,syncT='11/18 6:00';const nid=p=>p+'x'+ ++uid;
+const md=s=>s?+s.slice(5,7)+'/'+ +s.slice(8):'期限なし',days=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
+const F=id=>folders.find(f=>f.id===id),D=id=>docs.find(d=>d.id===id),P=id=>projs.find(p=>p.id===id);
+const kids=id=>folders.filter(f=>f.up===id),under=id=>[id,...kids(id).flatMap(k=>under(k.id))],path=id=>id&&F(id)?(F(id).up?path(F(id).up)+' / ':'')+F(id).name:'マイドライブ直下';
+const inF=id=>id==='*'?docs:id===''?docs.filter(d=>!d.f):docs.filter(d=>under(id).includes(d.f));
+const flat=(up='',n=0)=>kids(up).flatMap(f=>[{f,n},...flat(f.id,n+1)]);
+const fopt=v=>`<option value="">マイドライブ直下</option>`+flat().map(x=>`<option value="${x.f.id}" ${x.f.id===v?'selected':''}>${'　'.repeat(x.n)}${esc(x.f.name)}</option>`).join('');
+const late=t=>!t.done&&t.due&&t.due<TODAY,rate=p=>p.tasks.length?Math.round(p.tasks.filter(t=>t.done).length/p.tasks.length*100):0,state=p=>!p.tasks.length||!p.tasks.some(t=>t.done)?'未着手':p.tasks.every(t=>t.done)?'完了':'進行中';
+const badge=p=>p.tasks.some(late)?'<span class="st ng">期限切れあり</span>':`<span class="st ${{'進行中':'on','完了':'ok'}[state(p)]||''}">${state(p)}</span>`;
+const icon='<svg class="fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg>';
+const toast=m=>{const t=$('toast');t.textContent=m;t.className='on';clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',3200)};
+const byDate=(a,b)=>a.date<b.date?1:a.date>b.date?-1:0;
+function mkFolder(name,up){const f={id:nid('f'),name,up};folders.push(f);return f}
+function mkDoc(t,type,f,tags,sum){const d={id:nid('d'),t,type,f,date:TODAY,tags,sum};docs.unshift(d);S.fresh=[d.id];return d}
+
+/* ===== AIの返事（用意した例） ===== */
+const saved=(t,f)=>docs.find(d=>d.t===t&&d.f===f);
+const REQ=[
+{q:'今の部屋は、いつまでに退去の連絡が必要？',f:()=>({read:['d1'],tx:'退去日の1か月前までに、書面での連絡が必要です。引っ越しは12/19の予定なので、11/19までに連絡してください。'})},
+{q:'企画会議の議事録から、決まったことを一覧にして',f:()=>{const t='企画会議で決まったこと',o=saved(t,'f41');const d=o||mkDoc(t,'ドキュメント','f41',['議事録','まとめ'],'10月と11月の議事録から、決定事項と次にやることを抜き出した一覧。');return {read:['d3','d4'],save:d.id,old:!!o,tx:'・10月：アンケートを追加で行う\n・11月：案を2つに絞った\n・11月：試作品を12月10日までに用意する\n\nまだ決まっていないこと：価格（次回に決める）'}}},
+{q:'模試の結果とまちがいノートから、来週の勉強計画を作って',f:()=>{const t='来週の勉強計画',o=saved(t,'f31');const d=o||mkDoc(t,'スプレッドシート','f31',['資格','計画'],'11月23日からの1週間の計画。失点の多い連結会計を先に復習し、週末に問題を解き直す。');return {read:['d6','d7'],save:d.id,old:!!o,tx:'失点がいちばん多い連結会計から始めます。\n・月〜水：連結会計の基本を復習\n・木〜金：税効果のまちがいを解き直す\n・土：連結会計の問題を3問\n・日：まちがいノートの見直し'}}},
+{q:'旅行のフォルダーに「写真」のフォルダーを作って',f:()=>{const o=folders.find(f=>f.up==='f5'&&f.name==='写真'),f=o||mkFolder('写真','f5');return {read:[],fold:f.id,old:!!o,tx:o?'「写真」のフォルダーは、すでにあります。':'「旅行」の中に「写真」のフォルダーを作りました。'}}},
+{q:'期限を過ぎているタスクを教えて',f:()=>{const l=projs.flatMap(p=>p.tasks.filter(late).map(t=>({p,t})));return {read:[],proj:l[0]&&l[0].p.id,tx:l.length?l.map(x=>`・${x.t.t}（${x.p.name}）\n　期限 ${md(x.t.due)}、${days(x.t.due,TODAY)}日過ぎています`).join('\n'):'期限を過ぎているタスクはありません。'}}}];
+const EG=[['確定申告で使う書類はそろっている？','ふるさと納税の受領書は4件そろっています。医療費の領収書は、1月から10月までの分だけです。11月以降の分を追加してください。',['d9','d10']],['お客様が商品を選ぶ理由は？','アンケートでは「手入れが簡単」が最も多く、次が「持ち運びやすい」です。120人が回答しています。',['d5']],['冷蔵庫の保証はいつまで？','2028年5月までです。2023年5月に購入し、5年の延長保証が付いています。',['d11']]];
+function find(q){const e=EG.find(x=>x[0]===q);if(e)return {tx:e[1],read:e[2]};const w=q.replace(/[？?。、,!！]/g,' ').split(/\s+|から|まで|について|ください|教えて|は|の|に|を|が|で|と|や|か/).filter(x=>x.length>1),h=docs.map(d=>({d,s:w.filter(k=>[d.t,d.sum,d.tags,path(d.f)].join(' ').includes(k)).length})).filter(x=>x.s).sort((a,b)=>b.s-a.s).slice(0,4);return {kw:1,tx:h.length?'デモ版のため、言葉が一致した資料を表示しています。':'一致する資料が見つかりませんでした。下の質問の例で、AIの返事を試せます。',read:h.map(x=>x.d.id)}}
+const srcs=l=>l.filter(D).map(i=>`<button class="lnk" data-do="open" data-id="${i}">${esc(D(i).t)}</button>`).join('');
+
+/* ===== 画面 ===== */
+const V={
+docs(){const all=S.f==='*',root=S.f==='',l=inF(S.f).filter(d=>(!S.type||d.type===S.type)&&(!S.q||[d.t,d.sum,d.tags].join(' ').toLowerCase().includes(S.q.toLowerCase()))).sort((a,b)=>S.fresh.includes(b.id)-S.fresh.includes(a.id)||byDate(a,b)),ch=all?[]:root?[]:kids(S.f);
+const tb=(id,n,name,ic=icon)=>`<li><button data-do="folder" data-id="${id}" aria-current="${S.f===id}" style="padding-left:${8+n*18}px">${ic}<span>${esc(name)}</span><small>${inF(id).length}</small></button></li>`;
+return `<section class="box ask"><h1>Google Driveの資料に、そのまま聞けます</h1><p class="sub">資料を探してAIに渡す必要はありません。AIがDrive全体から読んで答えます。</p>
+<form data-form="ask"><input id="q" placeholder="例：冷蔵庫の保証はいつまで？" aria-label="AIに聞く" autocomplete="off" value="${esc(S.ans?S.ans.q:'')}"><button class="btn pri">AIに聞く</button></form><div class="eg">${EG.map((e,i)=>`<button data-do="eg" data-id="${i}">${e[0]}</button>`).join('')}</div>
+${S.ans?`<div class="ans" aria-live="polite">${S.ans.wait?'<p class="sub">Driveの資料を読んでいます…</p>':`<p class="tx">${esc(S.ans.tx)}</p>${S.ans.read.length?`<div class="src"><span class="sub">${S.ans.kw?'見つかった資料':'読んだ資料'}</span>${srcs(S.ans.read)}</div>`:''}`}</div>`:''}</section>
+<div class="cols"><aside><details class="box side" id="tree" ${S.tree?'open':''}><summary>フォルダー</summary><ul class="tree">${tb('*',0,'Drive全体')}${flat().map(x=>tb(x.f.id,x.n,x.f.name)).join('')}${tb('',0,'フォルダーなし')}</ul><button class="btn" style="width:100%;margin-top:10px" data-do="newF">フォルダーを作成</button></details>
+<section class="box side apps"><h3 style="margin-bottom:8px">よく使うアプリ</h3>${apps.map(a=>`<a href="${esc(a[1])}" target="_blank" rel="noopener">${esc(a[0])}</a>`).join('')}<button class="btn" style="width:100%;margin-top:10px" data-do="newA">アプリを追加</button></section></aside>
+<section><div class="row sp"><div>${all||root||!F(S.f).up?'':`<p class="crumb">${esc(path(F(S.f).up))}</p>`}<h2>${all?'Drive全体の資料':root?'フォルダーに入っていない資料':esc(F(S.f).name)}<span class="sub">　${l.length}件</span></h2></div>${all||root?'':`<div class="row"><button class="btn" data-do="ren">名前を変更</button><button class="btn" data-do="newF">中にフォルダーを作成</button></div>`}</div>
+${ch.length?`<div class="subs">${ch.map(f=>`<button data-do="folder" data-id="${f.id}">${icon}<span>${esc(f.name)}</span></button>`).join('')}</div>`:''}
+<div class="filt"><select data-ch="type" aria-label="種類">${['',...new Set(docs.map(d=>d.type))].map(t=>`<option value="${t}" ${t===S.type?'selected':''}>${t||'すべての種類'}</option>`).join('')}</select><input id="fq" type="search" placeholder="名前やタグで絞り込み" aria-label="絞り込み" value="${esc(S.q)}"></div>
+<div class="cards" id="cards">${l.map(card).join('')||'<div class="box empty" style="grid-column:1/-1">ここに資料はありません。ほかの資料の「編集」から、このフォルダーに移せます。</div>'}</div></section></div>`},
+proj(){if(S.pid&&P(S.pid))return one(P(S.pid));const c=s=>projs.filter(p=>!s||state(p)===s),l=c(S.pf);
+return `<div class="row sp"><h1>プロジェクト</h1><button class="btn pri" data-do="newP">プロジェクトを作成</button></div><div class="row" style="margin-top:16px"><div class="seg">${['','未着手','進行中','完了'].map(s=>`<button data-do="pf" data-id="${s}" aria-pressed="${S.pf===s}">${s||'すべて'} ${c(s).length}</button>`).join('')}</div></div>
+<div class="pcards">${l.map(p=>{const n=p.tasks.filter(t=>!t.done).sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:1)[0];return `<button class="box pc" data-do="proj" data-id="${p.id}"><span class="row sp"><span class="sub">${md(p.end)}まで</span>${badge(p)}</span><h2>${esc(p.name)}</h2><p class="sub">${esc(p.goal||'')}</p><div class="bar"><i style="width:${rate(p)}%"></i></div><span class="n"><span>タスク ${p.tasks.filter(t=>t.done).length} / ${p.tasks.length}</span><span>資料 ${inF(p.f).length}件</span></span>${n?`<p style="font-size:15px">次：${esc(n.t)}（${md(n.due)}）</p>`:''}</button>`}).join('')||'<div class="box empty">この状態のプロジェクトはありません。</div>'}</div>`},
+ai(){return `<h1>DriveとAIがつながると、資料の受け渡しがなくなります</h1>
+<div class="vs"><section class="box"><h2>つながっていないとき</h2><ol>${['Driveで資料を探す','ダウンロードする','AIに添付する','返事をコピーする','Driveに保存し直す'].map(x=>`<li class="no">${x}</li>`).join('')}</ol></section><section class="box now"><h2>このポータル</h2><ol><li>AIに頼む</li><li>AIがDriveの資料を直接読む</li><li>できた資料がDriveに入る</li></ol></section></div>
+<section class="box" style="margin-top:20px"><div class="row sp"><h2>頼んでみる</h2><div class="row"><span class="sub">使うAI</span><div class="seg">${['Claude','Gemini'].map(a=>`<button data-do="ai" data-id="${a}" aria-pressed="${S.ai===a}">${a}</button>`).join('')}</div></div></div><p class="sub">どちらのAIも同じDriveを見るので、AIを替えても資料を渡し直す必要はありません。</p>
+<div class="chat"><div class="reqs" style="align-content:start">${REQ.map((r,i)=>`<button data-do="req" data-id="${i}">${r.q}</button>`).join('')}</div><div class="log" id="log" aria-live="polite">${S.log.map(m=>`<p class="me">${m.q}</p><div class="re">${m.wait?`<p class="sub">${m.ai}がDriveを確認しています…</p>`:`<ul class="steps">${m.read.filter(D).map(i=>`<li>Driveの「${esc(D(i).t)}」を読みました</li>`).join('')}${m.save&&D(m.save)?`<li>${m.old?'前に作った資料があるため、新しく保存しませんでした':`Driveの「${esc(path(D(m.save).f))}」に保存しました`}</li>`:''}${m.fold&&!m.old?'<li>Driveにフォルダーを作りました</li>':''}${!m.read.length&&!m.fold?'<li>プロジェクトのタスクを確認しました</li>':''}</ul><p class="sub">${m.ai}</p><p class="tx">${esc(m.tx)}</p>${m.save||m.fold||m.proj?`<p style="margin-top:12px">${m.save?`<button class="btn" data-do="show" data-id="${m.save}">保存した資料を見る</button>`:m.fold?`<button class="btn" data-do="folder" data-id="${m.fold}">フォルダーを開く</button>`:`<button class="btn" data-do="proj" data-id="${m.proj}">プロジェクトを開く</button>`}</p>`:''}`}</div>`).join('')||'<p class="sub">頼みたいことを選んでください。</p>'}</div></div></section>`}};
+const card=d=>`<article class="box card ${S.fresh.includes(d.id)?'new':''}"><div class="m"><b>${d.type}</b><span>${md(d.date)}更新</span></div><h3>${esc(d.t)}</h3><p>${esc(d.sum)}</p><p class="sub p">${esc(path(d.f))}${d.tags.length?`<br>${d.tags.map(t=>'#'+esc(t)).join(' ')}`:''}</p><div class="a"><button class="btn" data-do="open" data-id="${d.id}">開く</button><button class="btn" data-do="edit" data-id="${d.id}">編集</button></div></article>`;
+function one(p){const l=inF(p.f).slice().sort(byDate);return `<button class="lnk" data-do="plist">プロジェクト一覧に戻る</button><section class="box" style="margin-top:10px"><div class="row sp"><h1>${esc(p.name)}</h1>${badge(p)}</div><p>${esc(p.goal||'')}</p><p class="sub">${p.end?md(p.end)+'まで':'期限なし'}　タスク ${p.tasks.filter(t=>t.done).length} / ${p.tasks.length}</p><div class="bar" style="margin-top:10px"><i style="width:${rate(p)}%"></i></div></section>
+<div class="pj"><section class="box"><h2>タスク</h2><ul class="tk">${p.tasks.map(t=>`<li><input type="checkbox" data-ch="done" data-id="${t.id}" ${t.done?'checked':''} aria-label="${esc(t.t)}を完了にする"><span class="${t.done?'done':''}">${esc(t.t)} ${late(t)?`<span class="st ng">${days(t.due,TODAY)}日超過</span>`:''}</span><input type="date" data-ch="due" data-id="${t.id}" value="${t.due}" aria-label="期限"><button class="x" data-do="delT" data-id="${t.id}" aria-label="${esc(t.t)}を削除">×</button></li>`).join('')}</ul><form class="add" data-form="task"><input id="tn" placeholder="新しいタスク" aria-label="新しいタスク" required maxlength="60"><input id="td" type="date" aria-label="期限"><button class="btn">追加</button></form></section>
+<section class="box"><h2>資料</h2><p class="sub">Driveのフォルダー「<button class="lnk" data-do="folder" data-id="${p.f}">${esc(path(p.f))}</button>」に入れた資料が、ここに並びます。</p><ul class="dl">${l.map(d=>`<li><button class="lnk" data-do="open" data-id="${d.id}">${esc(d.t)}</button><p class="sub">${d.type}　${md(d.date)}更新</p></li>`).join('')||'<li class="sub">まだ資料はありません。</li>'}</ul></section></div>`}
+
+/* ===== ダイアログ ===== */
+const show=(h)=>{$('dlg').innerHTML=h;if(!$('dlg').open)$('dlg').showModal()};
+const acts=t=>`<p class="err" id="err" role="alert"></p><div class="row"><button type="button" class="btn" data-do="close">やめる</button><button class="btn pri">${t}</button></div>`;
+const bad=m=>{$('err').textContent=m};
+const dup=(n,up,me)=>folders.some(f=>f.up===up&&f.name===n&&f.id!==me);
+
+function render(){$('syncT').textContent='Drive全体　'+syncT+' 更新';$('nav').innerHTML=[['docs','資料'],['proj','プロジェクト'],['ai','AI連携']].map(m=>`<button data-do="go" data-id="${m[0]}" ${S.v===m[0]?'aria-current="page"':''}>${m[1]}</button>`).join('');$('main').innerHTML=V[S.v]();const t=$('tree');if(t)t.ontoggle=()=>S.tree=t.open}
+function go(v,o){Object.assign(S,{v,pid:null},o);render();scrollTo(0,0)}
+const toCards=()=>{const c=$('cards');c&&c.parentElement.scrollIntoView({block:'start'})};
+function ask(q){S.ans={q,wait:1};render();setTimeout(()=>{S.ans={q,...find(q)};if(S.v==='docs')render()},600)}
+const A={
+go:i=>go(i),plist:()=>go('proj'),proj:i=>go('proj',{pid:i}),pf:i=>{S.pf=i;render()},ai:i=>{S.ai=i;render()},close:()=>$('dlg').close(),
+folder:i=>{const same=S.v==='docs';if(!same)S.ans=null;if(innerWidth<=900)S.tree=false;Object.assign(S,{v:'docs',pid:null,f:i,type:'',q:'',fresh:[]});render();toCards()},
+show:i=>{Object.assign(S,{v:'docs',f:D(i).f,type:'',q:'',ans:null,fresh:[i]});render();toCards()},
+eg:i=>ask(EG[i][0]),
+req:i=>{const r=REQ[i],m={q:r.q,ai:S.ai,wait:1};S.log=[m];render();setTimeout(()=>{Object.assign(m,r.f(),{wait:0});if(S.v==='ai'){render();if(innerWidth<=900)$('log').scrollIntoView({block:'start'})}},800)},
+open:i=>{const d=D(i);show(`<h2>${esc(d.t)}</h2><p class="sub">${d.type}　${esc(path(d.f))}　${md(d.date)}更新</p><p style="margin:14px 0">${esc(d.sum)}</p><p class="sub">実際のポータルでは、Google Driveの資料が開きます。</p><div class="row" style="margin-top:16px"><button class="btn pri" data-do="close">閉じる</button></div>`)},
+edit:i=>{const d=D(i);show(`<h2>${esc(d.t)}</h2><form data-form="edit" data-id="${i}"><label>入れるフォルダー<select id="e1">${fopt(d.f)}</select></label><label>タグ（「、」で区切る）<input id="e2" value="${esc(d.tags.join('、'))}"></label>${acts('保存する')}</form>`)},
+newF:()=>{const up=S.f==='*'?'':S.f;show(`<h2>フォルダーを作成</h2><form data-form="folder"><label>フォルダーの名前<input id="f1" maxlength="40" autofocus></label><label>作る場所<select id="f2">${fopt(up)}</select></label>${acts('作成する')}</form>`)},
+ren:()=>show(`<h2>フォルダーの名前を変更</h2><form data-form="ren"><label>新しい名前<input id="f1" maxlength="40" value="${esc(F(S.f).name)}" autofocus></label>${acts('変更する')}</form>`),
+newP:()=>show(`<h2>プロジェクトを作成</h2><form data-form="proj"><label>プロジェクトの名前<input id="p1" maxlength="40" autofocus></label><label>目的（あとで見返すため）<input id="p2" maxlength="80"></label><label>期限<input id="p3" type="date"></label><label>資料を入れるフォルダー<select id="p4"><option value="new">同じ名前のフォルダーを新しく作る</option>${flat().map(x=>`<option value="${x.f.id}">${'　'.repeat(x.n)}${esc(x.f.name)}</option>`).join('')}</select></label>${acts('作成する')}</form>`),
+newA:()=>show(`<h2>アプリを追加</h2><form data-form="app"><label>名前<input id="a1" maxlength="30" autofocus></label><label>URL<input id="a2" type="url" placeholder="https://"></label>${acts('追加する')}</form>`),
+delT:i=>{const p=P(S.pid);p.tasks=p.tasks.filter(t=>t.id!==i);render();toast('タスクを削除しました')},
+sync:(i,b)=>{b.disabled=true;b.textContent='更新中…';setTimeout(()=>{b.disabled=false;b.textContent='Driveを更新';syncT='11/18 10:30';const n=incoming;incoming=[];docs.unshift(...n);S.fresh=n.map(d=>d.id);if(n.length)go('docs',{f:'*',type:'',q:''});else render();if(n.length)toCards();toast(n.length?`新しい資料が${n.length}件見つかりました`:'新しい資料はありませんでした')},800)}};
+const FM={
+ask:()=>{const q=$('q').value.trim();if(q)ask(q)},
+task:()=>{const t=$('tn').value.trim();if(!t)return;P(S.pid).tasks.push(task([t,$('td').value]));render();$('tn').focus()},
+edit:f=>{const d=D(f.dataset.id),o=d.f;d.f=$('e1').value;d.tags=$('e2').value.split(/[、,，]/).map(x=>x.trim()).filter(Boolean);$('dlg').close();render();toast(o===d.f?'保存しました':`「${path(d.f)}」に移しました`)},
+folder:()=>{const n=$('f1').value.trim(),up=$('f2').value;if(!n)return bad('フォルダーの名前を入れてください。');if(dup(n,up))return bad('同じ場所に、同じ名前のフォルダーがあります。');const f=mkFolder(n,up);$('dlg').close();A.folder(f.id);toast(`「${n}」を作成しました`)},
+ren:()=>{const n=$('f1').value.trim(),f=F(S.f);if(!n)return bad('フォルダーの名前を入れてください。');if(dup(n,f.up,f.id))return bad('同じ場所に、同じ名前のフォルダーがあります。');f.name=n;$('dlg').close();render();toast('名前を変更しました')},
+proj:()=>{const n=$('p1').value.trim();if(!n)return bad('プロジェクトの名前を入れてください。');let f=$('p4').value;if(f==='new'){if(dup(n,''))return bad('同じ名前のフォルダーがあります。一覧からそのフォルダーを選んでください。');f=mkFolder(n,'').id}const p={id:nid('p'),name:n,goal:$('p2').value.trim(),end:$('p3').value,f,tasks:[]};projs.unshift(p);$('dlg').close();go('proj',{pid:p.id});toast(`「${n}」を作成しました`)},
+app:()=>{const n=$('a1').value.trim(),u=$('a2').value.trim();if(!n)return bad('名前を入れてください。');if(!/^https?:\/\/\S+\.\S+/.test(u))return bad('URLは https:// から入れてください。');apps.push([n,u]);$('dlg').close();render();toast(`「${n}」を追加しました`)}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)A[b.dataset.do](b.dataset.id,b)});
+document.addEventListener('submit',e=>{e.preventDefault();const k=e.target.dataset.form;if(k)FM[k](e.target)});
+document.addEventListener('change',e=>{const d=e.target.dataset;if(d.ch==='type'){S.type=e.target.value;render()}else if(d.ch){const t=P(S.pid).tasks.find(x=>x.id===d.id);t[d.ch]=d.ch==='done'?e.target.checked:e.target.value;render()}});
+document.addEventListener('input',e=>{if(e.target.id==='fq'&&!e.isComposing){S.q=e.target.value;const p=e.target.selectionStart;render();const n=$('fq');n.focus();n.setSelectionRange(p,p)}});
+document.addEventListener('compositionend',e=>{if(e.target.id==='fq'){S.q=e.target.value;setTimeout(()=>{render();const n=$('fq');n.focus();n.setSelectionRange(S.q.length,S.q.length)})}});
+render();
+}
+</script>
+</body>
+</html>
